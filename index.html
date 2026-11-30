@@ -1,13 +1,9 @@
-<!DOCTYPE html>
 <html lang="ar" dir="rtl"> 
 <head> 
 <meta charset="UTF-8"> 
 <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
 <meta name="theme-color" content="#080e1c"> 
 <title>نظرية استدارة الزمان | محمد بوحميدة</title> 
- 
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet"> 
- 
 <style> 
 :root { 
   --gold: #d9b66f; 
@@ -27,7 +23,7 @@
 html { scroll-behavior: smooth; } 
  
 body { 
-  font-family: 'Cairo', sans-serif; 
+  font-family: system-ui, 'Segoe UI', Tahoma, sans-serif; 
   background: var(--bg); 
   color: var(--text); 
   line-height: 2.1; 
@@ -237,7 +233,7 @@ nav a:hover { color: var(--gold); }
   margin: 25px 0; 
   background: #ffffff06; 
   color: #e4d2a9; 
-  font-family: 'Amiri', serif; 
+  font-family: Georgia, 'Times New Roman', serif; 
   font-size: 23px; 
 } 
  
@@ -390,6 +386,37 @@ footer strong { color: var(--gold); }
   line-height: 1.9;
 }
 
+
+/* Single-file page navigation: one content section is visible at a time. */
+.logo { text-decoration: none; cursor: pointer; }
+nav { gap: 16px; flex-wrap: wrap; }
+nav > div:last-child { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+nav a { margin-right: 0; }
+.hero, .time-dashboard, main.container > .section, footer { display: none; }
+body[data-page="home"] .hero,
+body[data-page="home"] .time-dashboard,
+body[data-page="short"] #short,
+body[data-page="long"] #long,
+body[data-page="converters"] #converters,
+body[data-page="results"] #results,
+body[data-page="researcher-links"] #researcher-links,
+body[data-page="author"] #author,
+body[data-page="author"] #about-theory,
+body[data-page="author"] ~ footer { display: block; }
+body[data-page="home"] .hero { display:flex; }
+body[data-page="home"] .time-dashboard { display:block; }
+body[data-page="author"] footer { display:block; }
+main.container { min-height: 55vh; }
+main.container > .section { margin-bottom: 0; }
+body[data-page="home"] main.container { padding-top: 20px; }
+nav a[aria-current="page"] { color: var(--gold-light); border-bottom: 1px solid var(--gold); }
+@media (max-width: 760px) {
+  nav { padding: 14px 5%; align-items:flex-start; }
+  nav > div:last-child { width:100%; gap:6px 13px; }
+  nav a { font-size:12px; }
+  .hero { min-height: 460px; }
+}
+
 </style> 
 </head> 
  
@@ -398,8 +425,10 @@ footer strong { color: var(--gold); }
 <div class="stars"></div> 
  
 <nav> 
-  <div class="logo">✦ استدارة الزمان</div> 
+  <a class="logo" href="#home" aria-label="الصفحة الرئيسية">✦ استدارة الزمان</a>
+ 
   <div> 
+    <a href="#home">الصفحة الرئيسية</a>
     <a href="#short">الملخص</a> 
     <a href="#long">النظرية</a> 
     <a href="#converters">محولات الزمن</a>
@@ -673,7 +702,7 @@ footer strong { color: var(--gold); }
   </div> 
 </section> 
  
-<section class="section"> 
+<section class="section" id="about-theory"> 
   <div class="card" style="text-align:center"> 
     <h2 style="color:var(--gold-light);margin-bottom:15px"> 
       حول النظرية 
@@ -692,11 +721,17 @@ footer strong { color: var(--gold); }
  
 <footer> 
   <p>نظرية استدارة الزمان © 2010</p> 
-  <p>الباحث <strong>محمد بوحميدة | Mohamed Bouhamida</strong></p> 
+  <p>الباحث <strong>محمد بوحميدة</strong></p> 
   <p style="margin-top:10px">عين الصفراء — ولاية النعامة — الجزائر</p> 
 </footer> 
  
 
+<script>
+/* النسخة العربية فقط: تبقى دوال النصوص متاحة للمحوّلات والعدادات. */
+window.currentLanguage = 'ar';
+window.currentLocale = 'ar-DZ';
+window.tr = function (text) { return text; };
+</script>
 <script>
 (() => {
   const epoch = new Date(Date.UTC(2010, 4, 10));
@@ -710,46 +745,46 @@ footer strong { color: var(--gold); }
 
   function convertDateToPast() {
     dateError.textContent = '';
-    pastResult.textContent = 'ستظهر النتيجة هنا';
+    pastResult.textContent = window.tr('ستظهر النتيجة هنا');
     if (!dateInput.value) return;
     const [year, month, day] = dateInput.value.split('-').map(Number);
     const chosen = new Date(Date.UTC(year, month - 1, day));
     if (chosen < epoch) {
-      dateError.textContent = 'لا يمكن التحويل: يجب أن يكون التاريخ في 10 ماي 2010 أو بعده.';
+      dateError.textContent = window.tr('لا يمكن التحويل: يجب أن يكون التاريخ في 10 ماي 2010 أو بعده.');
       return;
     }
     const days = Math.round((chosen - epoch) / dayMs);
     const millions = (days / 1000).toFixed(3);
-    const formattedDate = new Intl.DateTimeFormat('ar-DZ', {
+    const formattedDate = new Intl.DateTimeFormat(window.currentLocale || 'ar-DZ', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
     }).format(chosen);
-    pastResult.textContent = `يوم ${formattedDate} يوافق ${millions} مليون سنة في الماضي`;
+    pastResult.textContent = window.currentLanguage==='ar' ? `يوم ${formattedDate} يوافق ${millions} مليون سنة في الماضي` : `${formattedDate}: ${millions} ${window.tr('مليون سنة في الماضي')}`;
   }
 
   function convertPastToDate() {
     yearsError.textContent = '';
-    dateResult.textContent = 'سيظهر التاريخ هنا';
+    dateResult.textContent = window.tr('سيظهر التاريخ هنا');
     const raw = yearsInput.value.trim();
     if (raw === '') return;
     if (!/^(?:\d+)(?:[.,]\d{1,3})?$/.test(raw)) {
-      yearsError.textContent = 'أدخل عددًا صحيحًا أو عددًا يحتوي على رقم أو رقمين أو ثلاثة بعد الفاصلة فقط.';
+      yearsError.textContent = window.tr('أدخل عددًا صحيحًا أو عددًا يحتوي على رقم أو رقمين أو ثلاثة بعد الفاصلة فقط.');
       return;
     }
     const millions = Number(raw.replace(',', '.'));
     if (!Number.isFinite(millions) || millions < 0) {
-      yearsError.textContent = 'أدخل قيمة صحيحة أكبر من أو تساوي صفرًا.';
+      yearsError.textContent = window.tr('أدخل قيمة صحيحة أكبر من أو تساوي صفرًا.');
       return;
     }
     const days = millions * 1000;
     const target = new Date(epoch.getTime() + Math.round(days) * dayMs);
     if (!Number.isFinite(target.getTime())) {
-      yearsError.textContent = 'القيمة كبيرة جدًا ولا يمكن تمثيل تاريخها.';
+      yearsError.textContent = window.tr('القيمة كبيرة جدًا ولا يمكن تمثيل تاريخها.');
       return;
     }
-    const formatted = new Intl.DateTimeFormat('ar-DZ', {
+    const formatted = new Intl.DateTimeFormat(window.currentLocale || 'ar-DZ', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
     }).format(target);
-    dateResult.textContent = `${millions.toFixed(3)} مليون سنة في الماضي توافق يوم ${formatted}`;
+    dateResult.textContent = window.currentLanguage==='ar' ? `${millions.toFixed(3)} مليون سنة في الماضي توافق يوم ${formatted}` : `${millions.toFixed(3)} ${window.tr('مليون سنة في الماضي')}: ${formatted}`;
   }
 
   // اجعل المحول يبدأ دائمًا بتاريخ اليوم المحلي عند فتح الصفحة.
@@ -776,6 +811,7 @@ footer strong { color: var(--gold); }
 
   // تستدعيها لوحة الوقت عند انتقال التاريخ إلى يوم جديد.
   window.syncGregorianConverterWithToday = syncConverterWithToday;
+  window.refreshConverters = () => { if(dateInput.value) convertDateToPast(); if(yearsInput.value) convertPastToDate(); };
 })();
 </script>
 
@@ -823,22 +859,67 @@ footer strong { color: var(--gold); }
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const epochDay = new Date(2010, 4, 10);
     const wholeDays = Math.floor((today.getTime() - epochDay.getTime()) / dayMs);
-    const dateText = new Intl.DateTimeFormat('ar-DZ', {
+    const dateText = new Intl.DateTimeFormat(window.currentLocale || 'ar-DZ', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(now);
 
     const dateElement = document.getElementById('current-day');
-    if (dateElement) dateElement.textContent = `اليوم: ${dateText}`;
+    if (dateElement) dateElement.textContent = window.currentLanguage==='ar' ? `اليوم: ${dateText}` : `${window.tr('اليوم: {date}').replace('{date}',dateText)}`;
 
     const calendarElement = document.getElementById('travel-calendar');
     if (calendarElement) {
       calendarElement.textContent =
-        `تقويم السفر إلى الماضي هو ${(wholeDays / 1000).toFixed(3)} مليون سنة`;
+        window.currentLanguage==='ar' ? `تقويم السفر إلى الماضي هو ${(wholeDays / 1000).toFixed(3)} مليون سنة` : window.tr('تقويم السفر إلى الماضي هو {value} مليون سنة').replace('{value}',(wholeDays / 1000).toFixed(3));
     }
   }
 
+  window.refreshTimeDashboard = refreshTimeDashboard;
   refreshTimeDashboard();
   setInterval(refreshTimeDashboard, 100);
+})();
+</script>
+
+
+<script>
+/* Page-like navigation while keeping the entire site in one offline HTML file. */
+(() => {
+  const validPages = new Set([
+    'home', 'short', 'long', 'converters', 'results',
+    'researcher-links', 'author'
+  ]);
+
+  function showPage(page, updateHash = false) {
+    if (!validPages.has(page)) page = 'home';
+    document.body.dataset.page = page;
+
+    document.querySelectorAll('nav a[href^="#"]').forEach(link => {
+      const target = link.getAttribute('href').slice(1);
+      const active = target === page || (page === 'home' && target === 'home');
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+
+    if (updateHash && location.hash !== '#' + page) {
+      history.pushState({page}, '', '#' + page);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || !document.querySelector('nav').contains(link)) return;
+    event.preventDefault();
+    showPage(link.getAttribute('href').slice(1), true);
+  });
+
+  window.addEventListener('hashchange', () => {
+    showPage(location.hash.slice(1) || 'home', false);
+  });
+  window.addEventListener('popstate', () => {
+    showPage(location.hash.slice(1) || 'home', false);
+  });
+
+  showPage(location.hash.slice(1) || 'home', false);
 })();
 </script>
 
